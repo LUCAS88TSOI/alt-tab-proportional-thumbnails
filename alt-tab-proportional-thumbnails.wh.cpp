@@ -35,16 +35,20 @@ their relative sizes match the real windows.
   fixes it. Windows still shrinks thumbnails that exceed its own limit, so a
   high value makes large windows lose their true proportion.
 - **Minimum side**: enlarges very small thumbnails so that they stay readable.
-  Those windows are then no longer shown to scale. 0 turns this off.
+  Those windows are then no longer shown to scale, and Windows may shrink larger
+  thumbnails to make room. 0 turns this off.
 
 ## Compatibility
 
 - Tested on Windows 11 26H2 (build 26300.10251), x64, on a 2560x1440 primary
   display at 100% scaling. ARM64 and other scaling levels are untested.
 - The mod relies on private shell symbols and on the native layout rules, which
-  can change in a Windows update.
+  can change in a Windows update. In rare cases such a change could make
+  explorer stop responding. If that happens, disable the mod.
 - The scale is based on the primary display. Mods that move Alt+Tab to another
-  display, such as Alt+Tab per monitor, are untested.
+  display, such as Alt+Tab per monitor, are not supported and could in rare
+  cases make explorer stop responding.
+- Always-on-top windows can make Windows shrink some thumbnails further.
 - Windows from other virtual desktops are not considered when the scale is
   selected. Snap groups are untested.
 - Sticky Notes: Alt+Tab group also changes thumbnail sizes. With both mods
@@ -159,31 +163,46 @@ float GetNeededHeight(const AltTabLayout& layout, const SIZE& window) {
                     static_cast<float>(window.cx / layout.maxAspect));
 }
 
-// Scales a window and aligns the result to whole pixels. This is required, not
-// cosmetic: the shell truncates the thumbnail height and then derives the width
-// from it. If that loses a pixel, a row can stop growing just before it is full,
-// and the shell's layout loop never ends, which hangs explorer. Every size that
-// is reported to Alt+Tab must go through this function.
 struct ThumbnailSize {
     float width, height;
 };
 
+// The shell truncates the thumbnail height and then derives the width from it.
+// Returns whether the full width survives that.
+bool KeepsFullWidth(const AltTabLayout& layout, const ThumbnailSize& size) {
+    double aspect = std::min(layout.maxAspect, double{size.width} / size.height);
+    int height = static_cast<int>(size.width / aspect);
+    return static_cast<int>(aspect * height) >= static_cast<int>(size.width);
+}
+
+// Scales a window and aligns the result to whole pixels. This is required, not
+// cosmetic: if a thumbnail doesn't keep its full width, a row can stop growing
+// just before it is full, and the shell's layout loop never ends, which hangs
+// explorer. Every size that is reported to Alt+Tab must go through this function.
 ThumbnailSize GetThumbnailSize(const AltTabLayout& layout,
                                float width,
                                float height,
                                float scale) {
     width = std::max(1.0f, std::floor(width * scale));
     height = std::max(1.0f, std::floor(height * scale));
-    if (width / height < layout.maxAspect) {
-        // The fractions keep the shell's own truncation on the same pixel.
-        return {width + 0.5f, height + 0.0625f};
+
+    // The fractions keep the shell's own truncation on the same pixel.
+    ThumbnailSize size{width + 0.99f, height + 0.0625f};
+
+    // Only windows about as wide as the shell allows, or wider, need more: they
+    // get the widest shape that keeps its width.
+    for (int step = static_cast<int>(layout.maxAspect) + 1; step > 0; step--) {
+        if (KeepsFullWidth(layout, size)) {
+            return size;
+        }
+        size.width = std::max(1.99f, size.width - 1.0f);
     }
 
-    // Wider than the shell allows: it derives the height from the width.
-    int rowHeight = std::max(1, static_cast<int>(width / layout.maxAspect));
-    float aligned = static_cast<float>(
-        static_cast<int>(layout.maxAspect * rowHeight) + 0.999);
-    return {aligned, std::min(height, aligned / static_cast<float>(layout.maxAspect))};
+    // Rounding can rule out every width. A height just within the limit works.
+    size.width = width + 0.99f;
+    size.height =
+        std::ceil(size.width / static_cast<float>(layout.maxAspect)) + 0.0625f;
+    return size;
 }
 
 struct AltTabItemWidths {
@@ -264,7 +283,7 @@ bool FitsUnshrunk(const AltTabLayout& layout,
 }
 
 // The windows must be in Alt+Tab order. A wrong order or a missing window can
-// make the shell shrink the largest thumbnails a little.
+// make the shell shrink the largest thumbnails.
 float ComputeUnshrunkScale(const SIZE* windows,
                            size_t count,
                            const AltTabLayout& layout) {
@@ -385,7 +404,8 @@ struct AltTabWindows {
     }
 };
 
-// Windows are enumerated from the most recently used one, like in Alt+Tab.
+// Windows are enumerated in Z order. That is the Alt+Tab order, except that
+// always-on-top windows come first.
 BOOL CALLBACK AddAltTabWindow(HWND window, LPARAM param) {
     auto& windows = *reinterpret_cast<AltTabWindows*>(param);
     SIZE size;

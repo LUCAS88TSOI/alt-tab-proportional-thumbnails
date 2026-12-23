@@ -18,13 +18,13 @@ Taken on a 2560×1440 screen. Percentages are the thumbnail width relative to th
 
 | Window | Native thumbnail | With this mod |
 | ---: | ---: | ---: |
-| 1600×1000 | 374×234 (23%) | 495×310 (31%) |
-| 800×500 | 374×234 (47%) | 246×154 (31%) |
+| 1600×1000 | 374×234 (23%) | 495×309 (31%) |
+| 800×500 | 374×234 (47%) | 246×153 (31%) |
 | 400×250 | 374×234 (94%) | 123×76 (31%) |
-| 400×1000 | 92×234 (23%) | 122×310 (31%) |
-| 1200×300 | 624×156 (52%) | 368×92 (31%) |
+| 400×1000 | 92×234 (23%) | 123×310 (31%) |
+| 1200×300 | 624×156 (52%) | 371×92 (31%) |
 
-The scale depends on your screen and open windows. Adding 3, 7 and 25 windows of 1400×900 to these five gave 20%, 23% and 17%, again the same for every window to within a pixel.
+The scale depends on your screen and open windows. Adding 3, 7 and 25 windows of 1400×900 to these five gave 20%, 23% and 17%, and the five measured windows stayed within one percentage point of each other each time.
 
 ## Install
 
@@ -44,14 +44,15 @@ To go back to native Alt+Tab, disable the mod in Windhawk.
 | Setting | Default | What it does |
 | --- | ---: | --- |
 | Fixed scale (%) | `0` | `0` picks the scale automatically. `1` to `100` sets a fixed percentage. Windows still shrinks thumbnails that do not fit, so a high value can break the proportions. |
-| Minimum side (pixels) | `0` | Minimum length of a thumbnail's shortest side, in pixels. `0` means no minimum. Set it if tiny windows become hard to recognize; windows raised to the minimum are no longer in proportion. |
+| Minimum side (pixels) | `0` | Minimum length of a thumbnail's shortest side, in pixels. `0` means no minimum. Set it if tiny windows become hard to recognize; windows raised to the minimum are no longer in proportion, and Windows may shrink larger thumbnails to make room. |
 
 ## Limitations
 
 - Tested only on Windows 11 26H2 (build 26300.10251) with Windhawk 1.7.3, x64, at 100% display scaling. Other Windows versions, ARM64 and other scaling levels are untested.
 - Snap groups shown as one Alt+Tab entry are handled in code but untested.
-- The automatic scale is based on the primary display and the current virtual desktop. Other setups are untested.
-- The mod relies on private Windows symbols and layout rules, so a Windows update can break it. If that happens, disable the mod.
+- The automatic scale is based on the primary display and the current virtual desktop. Mods that show Alt+Tab on another display are not supported and could in rare cases make explorer stop responding.
+- Always-on-top windows can make Windows shrink some thumbnails further.
+- The mod relies on private Windows symbols and layout rules, so a Windows update can break it. In rare cases explorer could stop responding. If that happens, disable the mod.
 - When a very large window is open, small windows get very small thumbnails. The minimum side setting is there for that.
 - Only Alt+Tab changes. Task View (Win+Tab) is not affected.
 
