@@ -30,7 +30,7 @@ Windows 會把 Alt+Tab 內的大視窗縮到同一高度，小視窗則不會放
 
 ## 安裝
 
-需要 Windows 11 x64 和 [Windhawk](https://windhawk.net/)。
+需要 Windows 11 24H2、25H2 或 26H2（x64）和 [Windhawk](https://windhawk.net/)。
 
 1. 開啟 [`alt-tab-proportional-thumbnails.wh.cpp`](alt-tab-proportional-thumbnails.wh.cpp)，複製全文。
 2. 在 Windhawk 按「Create a new mod」。
@@ -50,9 +50,10 @@ Windows 會把 Alt+Tab 內的大視窗縮到同一高度，小視窗則不會放
 
 ## 限制
 
-- 只在 Windows 11 26H2（build 26300.10251）配合 Windhawk 1.7.3、x64、100% 顯示縮放測試過。其他 Windows 版本、ARM64 和其他縮放比例未經測試。
+- 適用於 Windows 11 24H2、25H2 和 26H2，三者共用相同的系統檔；在其他版本上模組不會載入。
+- 只在 26H2（build 26300.10251）配合 Windhawk 1.7.3、x64、100% 顯示縮放測試過。ARM64 和其他縮放比例未經測試。
 - 以單一項目顯示的貼齊群組已在程式中處理，但未經測試。
-- 自動比例以主螢幕和目前的虛擬桌面計算，不支援把 Alt+Tab 移到其他螢幕的模組，一併使用時，極少數情況下檔案總管可能停止回應。
+- 自動比例以主螢幕和目前的虛擬桌面計算，如有其他模組把 Alt+Tab 移到別的螢幕，或 Alt+Tab 同時列出瀏覽器分頁或其他桌面的視窗，部分縮圖可能會被 Windows 再縮小。
 - 有置頂視窗時，部分縮圖可能會被 Windows 再縮小。
 - 模組用到 Windows 的私有符號和排版規則，Windows 更新後可能失效，極少數情況下檔案總管可能停止回應。遇到這種情況，請先停用模組。
 - 同時開啟很大的視窗時，小視窗的縮圖會變得很小，可調高「縮圖最短邊下限」。

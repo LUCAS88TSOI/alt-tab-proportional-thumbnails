@@ -28,7 +28,7 @@ The scale depends on your screen and open windows. Adding 3, 7 and 25 windows of
 
 ## Install
 
-Requires Windows 11 x64 and [Windhawk](https://windhawk.net/).
+Requires Windows 11 24H2, 25H2 or 26H2 (x64) and [Windhawk](https://windhawk.net/).
 
 1. Open [`alt-tab-proportional-thumbnails.wh.cpp`](alt-tab-proportional-thumbnails.wh.cpp) and copy the whole file.
 2. In Windhawk, click **Create a new mod**.
@@ -48,9 +48,10 @@ To go back to native Alt+Tab, disable the mod in Windhawk.
 
 ## Limitations
 
-- Tested only on Windows 11 26H2 (build 26300.10251) with Windhawk 1.7.3, x64, at 100% display scaling. Other Windows versions, ARM64 and other scaling levels are untested.
+- For Windows 11 24H2, 25H2 and 26H2, which share the same shell files. On other versions the mod does not load.
+- Tested only on 26H2 (build 26300.10251) with Windhawk 1.7.3, x64, at 100% display scaling. ARM64 and other scaling levels are untested.
 - Snap groups shown as one Alt+Tab entry are handled in code but untested.
-- The automatic scale is based on the primary display and the current virtual desktop. Mods that show Alt+Tab on another display are not supported and could in rare cases make explorer stop responding.
+- The automatic scale is based on the primary display and the current virtual desktop. If another mod shows Alt+Tab on a different display, or Alt+Tab also lists browser tabs or windows from other desktops, Windows may shrink some thumbnails further.
 - Always-on-top windows can make Windows shrink some thumbnails further.
 - The mod relies on private Windows symbols and layout rules, so a Windows update can break it. In rare cases explorer could stop responding. If that happens, disable the mod.
 - When a very large window is open, small windows get very small thumbnails. The minimum side setting is there for that.
